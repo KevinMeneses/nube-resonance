@@ -261,19 +261,19 @@ NF = 0;
 update_params();
 
 @slider
-slider15 > 0 ? ( _pn = floor(slider15 + 0.5); slider15 = 0; slider_automate(2 ^ 14); load_preset(_pn); );
+slider15 > 0 ? ( a_pn = floor(slider15 + 0.5); slider15 = 0; slider_automate(2 ^ 14); load_preset(a_pn); );
 update_params();
 
 @block
 upd || srate != last_srate ? ( upd = 0; last_srate = srate; update_params(); );
 
 @sample
-_m = (spl0 + spl1) * 0.5; _s = (spl0 - spl1) * 0.5;
-INM[pos] = _m; INS[pos] = _s;
-_om = OUTM[pos]; _os = OUTS[pos]; OUTM[pos] = 0; OUTS[pos] = 0;
+a_m = (spl0 + spl1) * 0.5; a_s = (spl0 - spl1) * 0.5;
+INM[pos] = a_m; INS[pos] = a_s;
+a_om = OUTM[pos]; a_os = OUTS[pos]; OUTM[pos] = 0; OUTS[pos] = 0;
 pos += 1; pos >= NF ? pos = 0;
 cnt += 1; cnt >= HOP ? ( cnt = 0; frame(); );
-spl0 = (_om + _os) * OUTG; spl1 = (_om - _os) * OUTG;
+spl0 = (a_om + a_os) * OUTG; spl1 = (a_om - a_os) * OUTG;
 
 @gfx 1000 600
 // ======================================================================= interfaz
@@ -454,8 +454,8 @@ gx = 44 * SC; gw = WW - gx - 14 * SC;
 ry = dy; rh = floor(dh * 0.36);                    // lo que quita
 sy = ry + rh + 6 * SC; sh = dy + dh - sy;          // espectro
 py = dy + dh + 10 * SC;
-STOP = 0; SBOT = -96;
-RSC = max(6, ceil(slider1 / 6) * 6);               // escala de lo que quita (dB)
+STOP = -24; SBOT = -90; STILT = 3;                  // espectro con +3 dB/oct (centro 1 kHz) para verlo parejo
+RSC = max(12, ceil(slider1 / 6) * 6);              // escala de lo que quita (dB)
 function f2x(f) ( gx + gw * clamp(log(f / 20) / log(1000), 0, 1) );
 function x2f(x) ( 20 * 1000 ^ clamp((x - gx) / gw, 0, 1) );
 function s2y(d) ( sy + sh * clamp((STOP - d) / (STOP - SBOT), 0, 1) );
@@ -561,14 +561,14 @@ loop(10,
 _d = 0; _st = RSC <= 12 ? 3 : 6;
 while (_d <= RSC) (
   _yy = r2y(_d); gfx_set(1, 1, 1, _d == 0 ? 0.10 : 0.045); gfx_line(gx, _yy, gx + gw - 1, _yy);
-  gfx_set(0.50, 0.53, 0.60, 1); sprintf(#s, _d == 0 ? "0" : "-%d", _d); text_r(#s, 0, _yy - 7 * SC, gx - 6 * SC, 14 * SC);
+  gfx_set(0.50, 0.53, 0.60, 1); sprintf(#s, _d == 0 ? "0" : "-%d", _d); _d < RSC ? text_r(#s, 0, _yy - 7 * SC, gx - 6 * SC, 14 * SC);
   _d += _st;
 );
 _d = STOP;
 while (_d >= SBOT) (
   _yy = s2y(_d); gfx_set(1, 1, 1, 0.045); gfx_line(gx, _yy, gx + gw - 1, _yy);
-  gfx_set(0.50, 0.53, 0.60, 1); sprintf(#s, "%d", _d); _d > SBOT ? text_r(#s, 0, _yy - 7 * SC, gx - 6 * SC, 14 * SC);
-  _d -= 24;
+  gfx_set(0.50, 0.53, 0.60, 1); sprintf(#s, "%d", _d); _d > SBOT && _d < STOP ? text_r(#s, 0, _yy - 7 * SC, gx - 6 * SC, 14 * SC);
+  _d -= 12;
 );
 // columnas
 _ncol = floor(gw / SC); _c = 0;
@@ -576,7 +576,7 @@ _pyi = _pyo = _pyh = -1;
 loop(_ncol,
   _xx = gx + _c * SC;
   _vr = colv(DRS, _xx); _vh = colv(DRH, _xx);
-  _vi = colv(DLS, _xx);
+  _vi = colv(DLS, _xx) + STILT * log(x2f(_xx) / 1000) / log(2);
   _vo = _vi - _vr;
   // lo que quita: relleno desde arriba
   _vr > 0.05 ? ( acc(0.75); gfx_rect(_xx, ry, SC, r2y(_vr) - ry, 1); );
@@ -606,7 +606,7 @@ loop(2,
   hit_add(_xx - 6 * SC, ry, 12 * SC, sy + sh - ry, 70 + _i);
   _i += 1;
 );
-fnt(4); acc(1); text_l("WLO QUE QUITA", gx + 8 * SC, ry + rh - 18 * SC, 14 * SC);
+fnt(4); acc(1); text_l("LO QUE QUITA", gx + 8 * SC, ry + rh - 18 * SC, 14 * SC);
 _xx = gx + gw - 8 * SC;
 acc(1); gfx_measurestr("SALIDA", _tw, _th); _xx -= _tw; text_l("SALIDA", _xx, sy + 6 * SC, 14 * SC);
 gfx_set(0.62, 0.65, 0.72, 1); gfx_measurestr("ENTRADA", _tw, _th); _xx -= _tw + 14 * SC; text_l("ENTRADA", _xx, sy + 6 * SC, 14 * SC);
@@ -645,4 +645,4 @@ loop(kn,
 hint_for(hover_id);
 gfx_set(0.06, 0.065, 0.085, 1); gfx_rect(0, WH - FOOTH, WW, FOOTH, 1);
 fnt(2); gfx_set(0.70, 0.73, 0.80, 1); text_l(#hint, 12 * SC, WH - FOOTH, FOOTH);
-slider14 > 0.5 ? ( acc(1); text_r("ESCUCHANDO SOLO WLO QUE QUITA", WW - 300 * SC, WH - FOOTH, 288 * SC, FOOTH); );
+slider14 > 0.5 ? ( acc(1); text_r("ESCUCHANDO SOLO LO QUE QUITA", WW - 300 * SC, WH - FOOTH, 288 * SC, FOOTH); );

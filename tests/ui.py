@@ -111,26 +111,3 @@ def menu_pick(x, y, item, tries=3):
     return False
 def key(code):
     subprocess.run(["osascript", "-e", f'tell application "System Events" to key code {code}'], check=True); time.sleep(0.4)
-
-
-# ---------------------------------------------------------------- layout (puntos; mismas cuentas que @gfx)
-import math
-def layout(nb=1):
-    W, H = GW, GH
-    L = {}
-    dy = 54; dh = max(H - 44 - 196 - 26 - 20, 200); LW = min(dh, 230); lx0 = W - 14 - LW; mx0 = lx0 - 12 - 96
-    hx = 40; hgw = mx0 - 14 - hx; fmh = min(110, dh * 0.4); fy = dy; hy = dy + fmh + 8; hh = dh - fmh - 8; py = dy + dh + 10
-    L["f2x"] = lambda f: hx + hgw * max(0, min(1, math.log(f / 20) / math.log(1000)))
-    L["handle_y"] = fy + fmh / 2; L["map_y"] = fy + fmh - 30
-    L["graph"] = (hx + hgw / 2, hy + hh / 2); L["hh"] = hh
-    L["meters"] = (mx0 + 48, dy + dh / 2)
-    L["presets"], L["os"], L["delta"], L["comp"] = (208, 22), (344, 22), (490, 22), (641, 22)
-    r1 = py + 19; r2 = py + 51
-    L["nbands"] = lambda k: (68 + k * 34 + 15, r1)
-    L["tab"] = lambda b: (222 + b * 88 + 42, r1)
-    x = 222 + nb * 88 + 14
-    L["solo"], L["bypass"], L["harm"] = (x + 26, r1), (x + 56 + 33, r1), (x + 126 + 80, r1)
-    L["type"] = lambda k: (68 + k * 82 + 39, r2)
-    L["knob"] = lambda i, kn: (14 + min(86, (W - 28) / kn) / 2 + i * min(86, (W - 28) / kn), py + 130)
-    L["foot"] = (500, H - 13)
-    return L

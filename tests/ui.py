@@ -111,3 +111,23 @@ def menu_pick(x, y, item, tries=3):
     return False
 def key(code):
     subprocess.run(["osascript", "-e", f'tell application "System Events" to key code {code}'], check=True); time.sleep(0.4)
+
+
+import math
+# ---------------------------------------------------------------- layout (puntos; mismas cuentas que @gfx)
+def layout():
+    W, H = GW, GH
+    L = {}
+    dy = 54; dh = max(H - 44 - 150 - 26 - 20, 220); gx = 44; gw = W - gx - 14
+    ry = dy; rh = math.floor(2 * dh * 0.36) / 2; sy = ry + rh + 6; sh = dy + dh - sy; py = dy + dh + 10
+    L["f2x"] = lambda f: gx + gw * max(0, min(1, math.log(f / 20) / math.log(1000)))
+    L["red"] = (gx + gw * 0.5, ry + rh * 0.5); L["rh"] = rh
+    L["spec"] = (gx + gw * 0.5, sy + sh * 0.5)
+    L["handle_y"] = sy + sh * 0.5
+    L["presets"], L["res"], L["delta"] = (248, 22), (399, 22), (565, 22)
+    r1 = py + 19
+    L["ref"] = lambda k: ((130, 220, 320)[k], r1)
+    L["st"] = lambda k: ((493, 592, 691, 781)[k], r1)
+    ks = min(90, (W - 28) / 10)
+    L["knob"] = lambda i: (14 + ks / 2 + i * ks, py + 88)
+    return L

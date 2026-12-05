@@ -140,6 +140,12 @@ Los presets se hicieron sin escucharlos (una IA no oye): hay que probarlos de o�
   los lados pasan exactos.
 - **Resonancia que se mueve** (de 1 a 4 kHz y vuelve, en 8 s): 1–4 kHz baja 1.2 dB, 8–16 kHz intacto.
 - **Presets** con música (premaster de Nube baja): volumen entre −0.04 y −1.5 LUFS de la entrada.
+- `tests/ui_test.py`: la interfaz con el mouse de verdad (cliclick y eventos CGEvent) en un REAPER propio: referencia,
+  estéreo, resolución, solo lo que quita, las 10 perillas (arrastrar, doble clic, rueda), arrastrar y doble clic en la
+  gráfica, los bordes del rango (con tope entre Desde y Hasta) y los presets (botón y clic derecho); cada acción se
+  verifica leyendo los sliders (47 comprobaciones). REAPER a veces pierde un apretón inyectado: los dobles clics y
+  arrastres se repiten hasta 5 veces volviendo al estado de antes, y el total de repetidos se imprime. No hay que tocar
+  el mouse mientras corre (unos 4 minutos).
 - CPU (% de un núcleo por instancia, 10 instancias, 60 s de música): normal enlazado 2.3 %, normal medio / lados 3.2 %,
   baja latencia 2.3 %, alta medio / lados 3.2 %, alta con las dos referencias 3.4 %.
 

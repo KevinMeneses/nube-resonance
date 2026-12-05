@@ -126,10 +126,9 @@ Los presets se hicieron sin escucharlos (una IA no oye): hay que probarlos de o�
 `tests/run.sh perf` mide el CPU; `tests/captura.py` saca la captura de la ventana.
 
 - **Contra un modelo en numpy** del mismo algoritmo (`tests/model.py`, escrito aparte: un `rfft` por canal en vez del
-  FFT complejo con medio y lados juntos), muestra a muestra: por defecto, referencia en el tiempo (808, alta
-  resolución), medio / lados, solo lo que quita, baja latencia y alta resolución: diferencia −152 dB.
-  `tests/render_cases.lua` trae además agudeza 0 y 80, las dos referencias, solo medio / solo lados, mezcla y salida,
-  inclinación, ataque y relajación rápidos y los 16 presets (pendientes de correr en la tanda completa).
+  FFT complejo con medio y lados juntos), muestra a muestra: por defecto, más profundo y más sensible, agudeza 0 y 80,
+  referencia en el tiempo (808) y las dos, medio / lados, solo medio, solo lados, solo lo que quita, mezcla y salida,
+  las tres resoluciones, inclinación con rango, ataque y relajación rápidos, y los 16 presets: diferencia −152 dB.
 - **Sin reducción la salida es la entrada**: profundidad 0 y mezcla 0 = entrada exacta (−300 dB): la suma de las
   ventanas es exacta y REAPER compensa la latencia (la ráfaga empieza en la muestra 48000 exacta en las tres
   resoluciones).
@@ -137,7 +136,10 @@ Los presets se hicieron sin escucharlos (una IA no oye): hay que probarlos de o�
   resonancia baja 3.3 dB; 200–1000 Hz −0.22 dB, 1–2.2 kHz −0.02 dB, arriba de 4 kHz nada. El mismo ruido sin resonancia
   queda igual (−0.22 dB como mucho). Con el rango en 150–1200 Hz la resonancia de 3 kHz no se toca (0.00 dB).
 - **Procesada + lo que quita = entrada** (−152 dB); lo que quita está 35 dB más fuerte en 3 kHz que en 1 kHz.
-- **Solo lados**: el medio pasa exacto y la resonancia de 5 kHz que está solo en los lados baja 2.9 dB.
+- **Solo lados**: el medio pasa exacto y la resonancia de 5 kHz que está solo en los lados baja 2.9 dB. **Solo medio**:
+  los lados pasan exactos.
+- **Resonancia que se mueve** (de 1 a 4 kHz y vuelve, en 8 s): 1–4 kHz baja 1.2 dB, 8–16 kHz intacto.
+- **Presets** con música (premaster de Nube baja): volumen entre −0.04 y −1.5 LUFS de la entrada.
 - CPU (% de un núcleo por instancia, 10 instancias, 60 s de música): normal enlazado 2.3 %, normal medio / lados 3.2 %,
   baja latencia 2.3 %, alta medio / lados 3.2 %, alta con las dos referencias 3.4 %.
 
